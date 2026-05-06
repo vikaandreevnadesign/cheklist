@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Слайды — Покупка квартиры | Вика Кокурина</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --beige: #F5EFE4;
+  --beige2: #EDE5D8;
+  --beige3: #E0D5C5;
+  --gold: #A8833A;
+  --gold-light: #C9A45E;
+  --gold-pale: #E8D5A8;
+  --emerald: #1A5C4A;
+  --emerald2: #2A7A62;
+  --emerald-pale: #D4E8E2;
+  --black: #1A1612;
+  --black2: #2C2418;
+  --muted: #8B7B68;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #2A2420;
+  font-family: 'Montserrat', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+  gap: 0;
+  min-height: 100vh;
+}
+
+/* CONTROLS */
+.controls {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 100;
+  background: rgba(42,36,32,0.95);
+  padding: 10px 20px;
+  border-radius: 40px;
+  border: 1px solid rgba(168,131,58,0.3);
+}
+.ctrl-btn {
+  background: rgba(168,131,58,0.15);
+  border: 1px solid rgba(168,131,58,0.4);
+  color: #C9A45E;
+  padding: 8px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+.ctrl-btn:hover { background: rgba(168,131,58,0.3); }
+.ctrl-btn.active { background: var(--gold); color: var(--beige); }
+.slide-counter {
+  color: rgba(201,164,94,0.6);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  letter-spacing: 0.08em;
+  min-width: 60px;
+  justify-content: center;
+}
+
+/* SLIDES WRAPPER */
+.slides-wrap {
+  margin-top: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+}
+
+/* SINGLE SLIDE — 9:16 = 405 x 720px at display size */
+.slide {
+  width: 405px;
+  height: 720px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: none;
+  border-radius: 4px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+}
+.slide.visible { display: block; }
+.show-all .slide { display: block; }
+
+/* CORNER ORNAMENT */
+.corner {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+}
+.corner-tl { top: 18px; left: 18px; border-top: 1.5px solid var(--gold); border-left: 1.5px solid var(--gold); }
+.corner-tr { top: 18px; right: 18px; border-top: 1.5px solid var(--gold); border-right: 1.5px solid var(--gold); }
+.corner-bl { bottom: 18px; left: 18px; border-bottom: 1.5px solid var(--gold); border-left: 1.5px solid var(--gold); }
+.corner-br { bottom: 18px; right: 18px; border-bottom: 1.5px solid var(--gold); border-right: 1.5px solid var(--gold); }
+
+/* DIVIDER LINE */
+.gold-line { width: 48px; height: 1.5px; background: var(--gold); margin: 14px auto; }
+.gold-line-left { width: 40px; height: 1px; background: var(--gold); margin: 12px 0; }
+
+/* SLIDE NUMBER */
+.slide-num {
+  position: absolute;
+  top: 24px;
+  right: 60px;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+/* AUTHOR TAG */
+.author-tag {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ================================
+   SLIDE 1 — COVER
+================================ */
+.s1 {
+  background: var(--beige);
+}
+.s1-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(168,131,58,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(26,92,74,0.06) 0%, transparent 60%);
+}
+.s1-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 44px;
+  text-align: center;
+}
+.s1-label {
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+.s1-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 44px;
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--black);
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+.s1-title em {
+  font-style: italic;
+  color: var(--gold);
+}
+.s1-subtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  font-style: italic;
+  color: var(--muted);
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+.s1-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--emerald);
+  color: #fff;
+  padding: 10px 22px;
+  border-radius: 40px;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.s1-bottom {
+  position: absolute;
+  bottom: 44px;
+  left: 44px;
+  right: 44px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.s1-name {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.s1-role {
+  font-size: 9px;
+  color: var(--gold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+/* ================================
+   SLIDES 2–11 — STEP SLIDES
+================================ */
+.step-slide {
+  background: var(--beige);
+}
+.step-slide-emerald {
+  background: var(--emerald);
+}
+
+.step-content {
+  position: absolute;
+  inset: 0;
+  padding: 52px 44px 56px;
+  display: flex;
+  flex-direction: column;
+}
+
+.step-label {
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.step-label-white {
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.step-number {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 88px;
+  font-weight: 300;
+  color: rgba(168,131,58,0.12);
+  line-height: 1;
+  position: absolute;
+  top: 40px;
+  right: 36px;
+  letter-spacing: -2px;
+}
+.step-number-white {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 88px;
+  font-weight: 300;
+  color: rgba(255,255,255,0.07);
+  line-height: 1;
+  position: absolute;
+  top: 40px;
+  right: 36px;
+  letter-spacing: -2px;
+}
+
+.step-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 38px;
+  font-weight: 400;
+  color: var(--black);
+  line-height: 1.15;
+  margin-bottom: 6px;
+  letter-spacing: -0.3px;
+  max-width: 280px;
+}
+.step-title em { font-style: italic; color: var(--gold); }
+.step-title-white {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  font-weight: 300;
+  color: #fff;
+  line-height: 1.15;
+  margin-bottom: 6px;
+  letter-spacing: -0.3px;
+  max-width: 280px;
+}
+.step-title-white em { font-style: italic; color: var(--gold-pale); }
+
+.step-divider { width: 36px; height: 1.5px; background: var(--gold); margin: 14px 0; }
+.step-divider-white { width: 36px; height: 1px; background: rgba(255,255,255,0.3); margin: 14px 0; }
+
+.step-body {
+  font-size: 13px;
+  color: var(--black2);
+  line-height: 1.75;
+  font-weight: 300;
+  flex: 1;
+}
+.step-body-white {
+  font-size: 13px;
+  color: rgba(255,255,255,0.8);
+  line-height: 1.75;
+  font-weight: 300;
+  flex: 1;
+}
+
+.why-block {
+  background: var(--emerald-pale);
+  border-left: 2px solid var(--emerald);
+  padding: 14px 16px;
+  border-radius: 0 8px 8px 0;
+  margin-top: 20px;
+}
+.why-block-dark {
+  background: rgba(255,255,255,0.08);
+  border-left: 2px solid rgba(255,255,255,0.25);
+  padding: 14px 16px;
+  border-radius: 0 8px 8px 0;
+  margin-top: 20px;
+}
+.why-label {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--emerald);
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+.why-label-white {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+.why-text {
+  font-size: 12px;
+  color: var(--emerald);
+  line-height: 1.65;
+  font-style: italic;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+}
+.why-text-white {
+  font-size: 15px;
+  color: rgba(255,255,255,0.85);
+  line-height: 1.65;
+  font-style: italic;
+  font-family: 'Cormorant Garamond', serif;
+}
+
+.step-bg-accent {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(168,131,58,0.06), transparent);
+  pointer-events: none;
+}
+
+/* ================================
+   SLIDE 12 — FINAL
+================================ */
+.s-final {
+  background: var(--black);
+}
+.s-final-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 30%, rgba(168,131,58,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 80% 80%, rgba(26,92,74,0.15) 0%, transparent 60%);
+}
+.s-final-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 52px 44px;
+  text-align: center;
+}
+.s-final-label {
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 24px;
+  font-weight: 600;
+}
+.s-final-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 40px;
+  font-weight: 300;
+  color: #fff;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  letter-spacing: -0.3px;
+}
+.s-final-title em { font-style: italic; color: var(--gold-light); }
+.s-final-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.7;
+  margin-bottom: 36px;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 16px;
+}
+.s-final-cta {
+  background: var(--gold);
+  color: var(--beige);
+  padding: 14px 30px;
+  border-radius: 40px;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 28px;
+}
+.s-final-handle {
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+}
+
+/* PRINT / EXPORT HINT */
+@media print {
+  body { background: white; padding: 0; gap: 0; }
+  .controls { display: none; }
+  .slides-wrap { margin-top: 0; }
+  .slide { display: block !important; break-after: page; box-shadow: none; border-radius: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <button class="ctrl-btn" onclick="prevSlide()">← Назад</button>
+  <span class="slide-counter" id="counter">1 / 12</span>
+  <button class="ctrl-btn" onclick="nextSlide()">Вперёд →</button>
+  <button class="ctrl-btn active" id="toggleBtn" onclick="toggleAll()">Все слайды</button>
+</div>
+
+<div class="slides-wrap" id="slidesWrap">
+
+<!-- SLIDE 1 — COVER -->
+<div class="slide s1 visible" data-index="0">
+  <div class="s1-bg"></div>
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+  <div class="s1-content">
+    <div class="s1-label">Риэлтор · Москва</div>
+    <div class="gold-line"></div>
+    <div class="s1-title">Покупка<br><em>квартиры</em></div>
+    <div class="s1-subtitle">10 ключевых моментов,<br>которые изменят исход сделки</div>
+    <div class="gold-line"></div>
+    <div style="height:20px"></div>
+    <div class="s1-count">Полный чеклист покупателя</div>
+  </div>
+  <div class="s1-bottom">
+    <div>
+      <div class="s1-name">Вика Кокурина</div>
+      <div class="s1-role">Риэлтор · Энергокоуч</div>
+    </div>
+    <div style="text-align:right; font-size:10px; color:var(--muted); letter-spacing:0.1em">@kowiktori</div>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide step-slide" data-index="1">
+  <div class="step-number">01</div>
+  <div class="step-bg-accent"></div>
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-br"></div>
+  <div class="step-content">
+    <div class="step-label">Шаг 01 из 10</div>
+    <div class="step-title">Определите<br>реальный<br><em>бюджет</em></div>
+    <div class="step-divider"></div>
+    <div class="step-body">
+      Считайте не только стоимость квартиры, но и налог при покупке, услуги риэлтора, нотариуса, страховку, ремонт и первые месяцы коммунальных платежей.
+      <br><br>
+      Оставьте резерв 10–15% от суммы сделки на непредвиденные расходы.
+    </div>
+    <div class="why-block">
+      <div class="why-label">Почему это важно</div>
+      <div class="why-text">Большинство покупателей недооценивают итоговые расходы на 15–25%. Это приводит к стрессу и вынужденным компромиссам в самый неподходящий момент.</div>
+    </div>
+  </div>
+  <div class="author-tag">@kowiktori · Риэлтор Москва</div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide step-slide-emerald" data-index="2">
+  <div class="step-number-white">02</div>
+  <div class="corner corner-tl" style="border-color:rgba(255,255,255,0.2)"></div>
+  <div class="corner corner-br" style="border-color:rgba(255,255,255,0.2)"></div>
+  <div class="step-content">
+    <div class="step-label-white">Шаг 02 из 10</div>
+    <div class="step-title-white">Проверьте<br><em>документы</em><br>продавца</div>
+    <div class="step-divider-white"></div>
+    <div class="step-body-white">
+      Запросите свежую выписку из ЕГРН (не старше 30 дней), паспорт собственника и документ-основание права. Убедитесь, что нет обременений, арестов и залогов.
+      <br><br>
+      Если собственников несколько — нужно согласие каждого.
+    </div>
+    <div class="why-block-dark">
+      <div class="why-label-white">Почему это важно</div>
+      <div class="why-text-white">Покупка квартиры с обременением означает, что вы получите не только жильё, но и чужой долг или судебный процесс.</div>
+    </div>
+  </div>
+  <div class="author-tag" style="color:rgba(255,255,255,0.3)">@kowiktori · Риэлтор Москва</div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide step-slide" data-index="3">
+  <div class="step-number">03</div>
+  <div class="step-bg-accent"></div>
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-br"></div>
+  <div class="step-content">
+    <div class="step-label">Шаг 03 из 10</div>
+    <div class="step-title">История<br><em>квартиры</em><br>и переходы</div>
+    <div class="step-divider"></div>
+    <div class="step-body">
+      Изучите историю переходов права собственности. Частая смена владельцев за короткий срок — серьёзный тревожный сигнал.
+      <br><br>
+      Узнайте о зарегистрированных жильцах, особенно несовершеннолетних и недееспособных — их выписать значительно сложнее.
+    </div>
+    <div class="why-block">
+      <div class="why-label">Почему это важно</div>
+      <div class="why-text">Оспоримые сделки в прошлом могут стать основанием для признания вашей покупки недействительной даже спустя несколько лет.</div>
+    </div>
+  </div>
+  <div class="author-tag">@kowiktori · Риэлтор Москва</div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide step-slide-emerald" data-index="4">
+  <div class="step-number-white">04</div>
+  <div class="corner corner-tl" style="border-color:rgba(255,255,255,0.2)"></div>
+  <div class="corner corner-br" style="border-color:rgba(255,255,255,0.2)"></div>
+  <div class="step-content">
+    <div class="step-label-white">Шаг 04 из 10</div>
+    <div class="step-title-white">Осмотр<br>квартиры<br><em>вживую</em></div>
+    <div class="step-divider-white"></div>
+    <div class="step-body-white">
+      Приходите на просмотр днём при естественном свете. Проверьте углы, потолки, пространство под окнами на следы плесени и влаги. Открывайте все краны, проверяйте давление воды и работу вентиляции.
+      <br><br>
+      Осматривайте квартиру минимум дважды — в разное время суток.
+    </div>
+    <div class="why-block-dark">
+      <div class="why-label-white">Почему это важно</div>
+      <div class="why-text-white">Скрытые дефекты — протечки, плесень, проблемы с коммуникациями — после сделки становятся исключительно вашей проблемой.</div>
+    </div>
+  </div>
+  <div class="author-tag" style="color:rgba(255,255,255,0.3)">@kowiktori · Риэлтор Москва</div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide step-slide" data-index="5">
+  <div class="step-number">05</div>
+  <div class="step-bg-accent"></div>
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-br"></div>
+  <div class="step-content">
+    <div class="step-label">Шаг 05 из 10</div>
+    <div class="step-title">Перепланировка<br>и её<br><em>законность</em></div>
+    <div class="step-divider"></div>
+    <div class="step-body">
+      Сравните реальную планировку с планом БТИ. Если стены перенесены, а документов о согласовании нет — это незаконная перепланировка.
+      <br><br>
+      Особую опасность представляет снос несущих стен — это угрожает конструкции всего здания.
+    </div>
+    <div class="why-block">
+      <div class="why-label">Почему это важно</div>
+      <div class="why-text">При покупке незаконная перепланировка переходит к вам. Банки могут отказать в ипотеке, а власти — обязать вернуть всё в исходное состояние за ваш счёт.</div>
+    </div>
+  </div>
+  <div class="author-tag">@kowiktori · Риэлтор Москва</div>
+</div>
+
+<!-- SLIDE 7 -->
+<div class="slide step-slide-emerald" data-index="6">
+  <div class="step-number-white">06</div>
+  <div class="corner corner-tl" style="border-color:rgba(255,255,255,0.2)"></div>
+  <div class="corner corner-br" style="border-color:rgba(255,255,255,0.2)"></div>
+  <div class="step-content">
+    <div class="step-label-white">Шаг 06 из 10</div>
+    <div class="step-title-white">Состояние<br><em>дома</em><br>и подъезда</div>
+    <div class="step-divider-white"></div>
+    <div class="step-body-white">
+      Оцените состояние фасада, кровли, подъезда и лифта. Узнайте о планах капитального ремонта и наличии долгов у управляющей компании.
+      <br><br>
+      Поговорите с соседями — они расскажут то, чего не написано ни в каком объявлении.
+    </div>
+    <div class="why-block-dark">
+      <div class="why-label-white">Почему это важно</div>
+      <div class="why-text-white">Аварийный дом или конфликтная управляющая компания — это постоянные расходы, стресс и сложности при последующей продаже.</div>
+    </div>
+  </div>
+  <div class="author-tag" style="color:rgba(255,255,255,0.3)">@kowiktori · Риэлтор Москва</div>
+</div>
+
+<!-- SLIDE 8 -->
+<div class="slide step-slide" data-index="7">
+  <div class="step-number">07</div>
+  <div class="step-bg-accent"></div>
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-br"></div>
+  <div class="step-content">
+    <div class="step-label">Шаг 07 из 10</div>
+    <div class="step-title">Долги по<br><em>коммуналке</em><br>и ЖКХ</div>
+    <div class="step-divider"></div>
+    <div class="step-body">
+      Запросите справку об отсутствии задолженностей по всем коммунальным платежам — свет, газ, вода, капремонт, взносы в ТСЖ.
+      <br><br>
+      Долг за капитальный ремонт переходит к новому собственнику автоматически — об этом знают далеко не все покупатели.
+    </div>
+    <div class="why-block">
+      <div class="why-label">Почему это важно</div>
+      <div class="why-text">Задолженность по капремонту не списывается после смены собственника. Это единственный вид коммунального долга, который переходит вместе с квартирой.</div>
+    </div>
+  </div>
+  <div class="author-tag">@kowiktori · Риэлтор Москва</div>
+</div>
+
+<!-- SLIDE 9 -->
+<div class="slide step-slide-emerald" data-index="8">
+  <div class="step-number-white">08</div>
+  <div class="corner corner-tl" style="border-color:rgba(255,255,255,0.2)"></div>
+  <div class="corner corner-br" style="border-color:rgba(255,255,255,0.2)"></div>
+  <div class="step-content">
+    <div class="step-label-white">Шаг 08 из 10</div>
+    <div class="step-title-white">Договор<br>купли-<em>продажи</em></div>
+    <div class="step-divider-white"></div>
+    <div class="step-body-white">
+      Читайте договор полностью, не полагаясь на устные договорённости. Фиксируйте все важные условия письменно — срок передачи ключей, состояние квартиры, что остаётся из мебели и техники.
+      <br><br>
+      Убедитесь, что цена в договоре соответствует реально уплаченной сумме.
+    </div>
+    <div class="why-block-dark">
+      <div class="why-label-white">Почему это важно</div>
+      <div class="why-text-white">Заниженная цена в договоре снижает налоговый вычет для вас и защищает продавца при оспаривании. Вы рискуете — он нет.</div>
+    </div>
+  </div>
+  <div class="author-tag" style="color:rgba(255,255,255,0.3)">@kowiktori · Риэлтор Москва</div>
+</div>
+
+<!-- SLIDE 10 -->
+<div class="slide step-slide" data-index="9">
+  <div class="step-number">09</div>
+  <div class="step-bg-accent"></div>
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-br"></div>
+  <div class="step-content">
+    <div class="step-label">Шаг 09 из 10</div>
+    <div class="step-title">Способ<br><em>расчётов</em><br>и передача</div>
+    <div class="step-divider"></div>
+    <div class="step-body">
+      Используйте только безопасные способы расчёта — банковскую ячейку, аккредитив или эскроу-счёт. Наличные из рук в руки — это риск, который сложно оспорить в суде.
+      <br><br>
+      Деньги передаются только после регистрации перехода права в Росреестре.
+    </div>
+    <div class="why-block">
+      <div class="why-label">Почему это важно</div>
+      <div class="why-text">Аккредитив и ячейка гарантируют, что продавец получит деньги только после того, как сделка юридически состоялась. Это защищает обе стороны.</div>
+    </div>
+  </div>
+  <div class="author-tag">@kowiktori · Риэлтор Москва</div>
+</div>
+
+<!-- SLIDE 11 -->
+<div class="slide step-slide-emerald" data-index="10">
+  <div class="step-number-white">10</div>
+  <div class="corner corner-tl" style="border-color:rgba(255,255,255,0.2)"></div>
+  <div class="corner corner-br" style="border-color:rgba(255,255,255,0.2)"></div>
+  <div class="step-content">
+    <div class="step-label-white">Шаг 10 из 10</div>
+    <div class="step-title-white">Акт<br>приёма-<em>передачи</em></div>
+    <div class="step-divider-white"></div>
+    <div class="step-body-white">
+      Подписывайте акт только после личного осмотра квартиры в день передачи. Проверьте счётчики, зафиксируйте их показания и убедитесь, что квартира находится в том состоянии, которое оговорено в договоре.
+      <br><br>
+      Сохраняйте все документы сделки в надёжном месте.
+    </div>
+    <div class="why-block-dark">
+      <div class="why-label-white">Почему это важно</div>
+      <div class="why-text-white">С момента подписания акта ответственность за состояние квартиры переходит к вам. Всё, что обнаружите после — за ваш счёт.</div>
+    </div>
+  </div>
+  <div class="author-tag" style="color:rgba(255,255,255,0.3)">@kowiktori · Риэлтор Москва</div>
+</div>
+
+<!-- SLIDE 12 — FINAL -->
+<div class="slide s-final" data-index="11">
+  <div class="s-final-bg"></div>
+  <div class="corner corner-tl" style="border-color:rgba(168,131,58,0.4)"></div>
+  <div class="corner corner-tr" style="border-color:rgba(168,131,58,0.4)"></div>
+  <div class="corner corner-bl" style="border-color:rgba(168,131,58,0.4)"></div>
+  <div class="corner corner-br" style="border-color:rgba(168,131,58,0.4)"></div>
+  <div class="s-final-content">
+    <div class="s-final-label">Готовы к сделке?</div>
+    <div class="gold-line"></div>
+    <div class="s-final-title">Проведу вас<br>через каждый<br><em>шаг</em></div>
+    <div class="gold-line"></div>
+    <div style="height:12px"></div>
+    <div class="s-final-sub">Сопровождение сделки в Москве.<br>Безопасно, чётко, с заботой о вас.</div>
+    <div class="s-final-cta">Написать в WhatsApp</div>
+    <div class="s-final-handle">@kowiktori</div>
+    <div style="margin-top:8px; font-size:10px; color:rgba(255,255,255,0.2); letter-spacing:0.1em; text-transform:uppercase">Вика Кокурина · Риэлтор</div>
+  </div>
+</div>
+
+</div><!-- /slides-wrap -->
+
+<script>
+let currentSlide = 0;
+let showAll = true;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+const wrap = document.getElementById('slidesWrap');
+
+function updateCounter() {
+  document.getElementById('counter').textContent = `${currentSlide + 1} / ${total}`;
+}
+
+function showSlide(index) {
+  slides.forEach((s, i) => {
+    s.classList.toggle('visible', i === index);
+  });
+  updateCounter();
+}
+
+function nextSlide() {
+  if (showAll) toggleAll();
+  currentSlide = (currentSlide + 1) % total;
+  showSlide(currentSlide);
+}
+
+function prevSlide() {
+  if (showAll) toggleAll();
+  currentSlide = (currentSlide - 1 + total) % total;
+  showSlide(currentSlide);
+}
+
+function toggleAll() {
+  showAll = !showAll;
+  const btn = document.getElementById('toggleBtn');
+  if (showAll) {
+    wrap.classList.add('show-all');
+    btn.textContent = 'По одному';
+    btn.classList.add('active');
+  } else {
+    wrap.classList.remove('show-all');
+    btn.textContent = 'Все слайды';
+    btn.classList.remove('active');
+    showSlide(currentSlide);
+  }
+}
+
+// init — show all
+wrap.classList.add('show-all');
+</script>
+</body>
+</html>
